@@ -176,8 +176,8 @@ html{background:var(--bg)}
 .venue .fam{margin-top:0;padding-top:0;border-top:0}
 
 .scrollcue{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;padding:46px 0 12px;background:linear-gradient(rgba(253,240,230,0),rgba(253,240,230,.97) 45%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--maroon);font:500 .68rem var(--sans);letter-spacing:.22em;text-transform:uppercase;text-decoration:none;opacity:0;pointer-events:none;-webkit-tap-highlight-color:transparent}
-.scrollcue.show{animation:cueBlink 5s ease-in-out 1 forwards}
-@keyframes cueBlink{0%,60%{opacity:0}64%,96%{opacity:1}100%{opacity:0}}
+.scrollcue.show{animation:cueBlink 8s ease-in-out .8s 1 forwards}
+@keyframes cueBlink{0%{opacity:0}6.25%,93.75%{opacity:1}100%{opacity:0}}
 .scrollcue span{opacity:.85}
 .scrollcue svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8;animation:cueBob 1.9s ease-in-out infinite}
 .scrollcue svg+svg{margin-top:-9px;opacity:.45;animation-delay:.18s}
@@ -391,11 +391,17 @@ html{background:var(--bg)}
 <div class="scrollcue" id="cue" aria-hidden="true"><span>Scroll down</span><svg viewBox="0 0 16 16"><path d="M3 5l5 5 5-5"/></svg><svg viewBox="0 0 16 16"><path d="M3 5l5 5 5-5"/></svg></div>
 <script>
 (function(){
-  var c=document.getElementById("cue"),root=document.documentElement,t,played=false;
+  var c=document.getElementById("cue"),root=document.documentElement,t,played=false,gone=false;
+  function hide(){
+    if(gone)return;gone=true;played=true;
+    var o=getComputedStyle(c).opacity;
+    c.classList.remove("show");c.style.opacity=o;void c.offsetWidth;
+    c.style.transition="opacity .4s ease";c.style.opacity="0";
+  }
   function upd(){
-    var on=!root.classList.contains("intro-on")&&window.scrollY<40;
-    if(on&&!played){played=true;c.classList.add("show");}
-    if(!on){c.classList.remove("show");}
+    if(gone)return;
+    if(window.scrollY>=8){hide();return;}
+    if(!played&&!root.classList.contains("intro-on")){played=true;c.classList.add("show");}
   }
   window.addEventListener("scroll",upd,{passive:true});
   new MutationObserver(function(){clearTimeout(t);t=setTimeout(upd,500);}).observe(root,{attributes:true,attributeFilter:["class"]});
